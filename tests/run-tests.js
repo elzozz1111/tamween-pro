@@ -39,6 +39,7 @@ for (const action of ["getSettings", "setCardPasswordPermission", "getLicense", 
 }
 assert.ok(read("config.js").includes("PUT_APPS_SCRIPT_WEB_APP_URL_HERE"), "config placeholders missing");
 assert.ok(read("demo.js").includes("tamweenProDemoV1"), "demo mode missing");
+assert.ok(!read("index.html").includes("<script>"), "inline scripts are blocked by CSP");
 
 // Referenced local assets exist; dynamic IDs are allow-listed
 const html = read("index.html");
