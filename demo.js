@@ -213,6 +213,23 @@
   if (enabled) {
     seedLocalShopData();
     document.addEventListener("DOMContentLoaded", function () {
+      setTimeout(function () {
+        var login = document.getElementById("loginScreen");
+        var shell = document.getElementById("appShell");
+        if (!login || !shell || !shell.classList.contains("hidden")) return;
+        try {
+          if (typeof initAuth === "function") initAuth();
+        } catch (error) { /* fall through to manual demo entry */ }
+        if (shell.classList.contains("hidden")) {
+          login.classList.add("hidden");
+          shell.classList.remove("hidden");
+          var name = document.getElementById("userName");
+          var role = document.getElementById("userRole");
+          if (name) name.textContent = "ELZOZZ";
+          if (role) role.textContent = "صاحب المحل";
+          if (typeof onAuthReady === "function") onAuthReady();
+        }
+      }, 300);
       var banner = document.createElement("div");
       banner.textContent = "وضع تجريبي — بيانات وهمية على هذا الجهاز فقط";
       banner.style.cssText = "position:fixed;inset-inline:0;bottom:0;z-index:9999;background:#0f4c3a;color:#fff;text-align:center;padding:6px;font-weight:700";

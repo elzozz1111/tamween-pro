@@ -1,7 +1,7 @@
 /* sw.js - Service Worker: caches static assets only, never data */
-const CACHE = "tamween-pro-v3";
+const CACHE = "tamween-pro-v4";
 const ASSETS = [
-  "./", "./index.html", "./styles.css?v=20", "./boot.js?v=1", "./boot-ready.js?v=1", "./config.js?v=1", "./branding.js?v=1", "./demo.js?v=1", "./api.js?v=4", "./auth.js?v=4", "./search.js?v=2", "./cashier.js?v=3",
+  "./", "./index.html", "./styles.css?v=20", "./boot.js?v=1", "./boot-ready.js?v=1", "./config.js?v=1", "./branding.js?v=1", "./demo.js?v=2", "./api.js?v=4", "./auth.js?v=4", "./search.js?v=2", "./cashier.js?v=3",
   "./ui.js?v=5", "./names.js?v=2", "./sidebar.js?v=2", "./sidebar.css?v=8", "./tamween.js?v=2", "./backup.js?v=2",
   "./dashboard.js?v=3", "./year-archive-page.js?v=2", "./users.js?v=3", "./log.js?v=2",
   "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"
