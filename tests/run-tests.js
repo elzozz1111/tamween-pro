@@ -38,6 +38,7 @@ for (const action of ["getSettings", "setCardPasswordPermission", "getLicense", 
   assert.ok(backend.includes(`case "${action}"`), `backend missing commercial action ${action}`);
 }
 assert.ok(read("config.js").includes("PUT_APPS_SCRIPT_WEB_APP_URL_HERE"), "config placeholders missing");
+assert.ok(read("demo.js").includes("tamweenProDemoV1"), "demo mode missing");
 
 // Referenced local assets exist; dynamic IDs are allow-listed
 const html = read("index.html");

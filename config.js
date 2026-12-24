@@ -1,5 +1,6 @@
 /* Commercial edition configuration. Fill these per customer deployment. */
 window.APP_CONFIG = {
+  demoMode: true,
   appName: "ضرب البطاقات Pro",
   shopName: "",
   sellerName: "ELZOZZ",

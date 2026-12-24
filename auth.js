@@ -41,6 +41,11 @@ function saveSession() { localStorage.setItem(SESSION_KEY, JSON.stringify(sessio
 function touchActivity() { localStorage.setItem(ACTIVITY_KEY, String(Date.now())); }
 
 async function initAuth() {
+  if (window.DemoAPI && DemoAPI.enabled) {
+    onAuthSuccess({ role: "owner", name: "ELZOZZ", email: "owner@demo.local",
+      sessionToken: "demo-session", sessionExpiry: Date.now() + 30 * 24 * 60 * 60 * 1000 });
+    return;
+  }
   const last = parseInt(localStorage.getItem(ACTIVITY_KEY) || "0", 10);
   if (last && Date.now() - last > INACTIVITY_LIMIT) localStorage.removeItem(SESSION_KEY);
   const saved = localStorage.getItem(SESSION_KEY);
@@ -209,6 +214,11 @@ function onAuthSuccess(res) {
   onAuthReady();
 }
 function logout() {
+  if (window.DemoAPI && DemoAPI.enabled) {
+    localStorage.removeItem("tamweenProDemoV1");
+    location.reload();
+    return;
+  }
   localStorage.setItem(SIGNED_OUT_KEY, "1");
   localStorage.removeItem(SESSION_KEY);
   session = { token: null, expiry: 0, role: null, name: null, email: null };

@@ -3,6 +3,7 @@ const API_URL = (window.APP_CONFIG && APP_CONFIG.apiUrl) || "";
 
 async function apiCall(action, payload) {
   payload = payload || {};
+  if (window.DemoAPI && DemoAPI.enabled) return DemoAPI.call(action, payload);
   const lastActivity = parseInt(localStorage.getItem(ACTIVITY_KEY) || "0", 10);
   if (action !== "login" && lastActivity && Date.now() - lastActivity > INACTIVITY_LIMIT) {
     session = { token: null, expiry: 0, appToken: null, sessionExpiry: 0, role: null, name: null, email: null };
