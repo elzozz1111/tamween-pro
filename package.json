@@ -1,0 +1,10 @@
+{
+  "description": "Commercial Arabic RTL ration-card management web app",
+  "name": "tamween-app-pro",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run-tests.js",
+    "license": "node tools/generate-license.js"
+  },
+  "version": "1.0.0"
+}

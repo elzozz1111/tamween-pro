@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#084B39">
+    <script>window.appModulesReady = false;</script>
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>ضرب البطاقات Pro</title>
+    <link rel="preconnect" href="https://accounts.google.com" crossorigin>
+    <link rel="preconnect" href="https://script.google.com" crossorigin>
+    <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+    <link rel="preload" as="script" href="https://accounts.google.com/gsi/client" crossorigin>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@700;800;900&display=swap" rel="stylesheet">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://oauth2.googleapis.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'">
+    <link rel="stylesheet" href="styles.css?v=20">
+</head>
+<body>
+
+    <div id="loginScreen" class="login-overlay">
+        <div class="login-card">
+            <div class="login-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <h2 data-brand-name>ضرب البطاقات Pro</h2>
+            <p class="login-sub">إدارة صرف بطاقات التموين الشهرية</p>
+            <div id="gButton" class="g-button"></div>
+            <div id="shopCodeBox" class="shopcode-box hidden">
+                <label for="shopCodeInput">كود المحل</label>
+                <input id="shopCodeInput" type="password" inputmode="numeric" placeholder="أدخل كود المحل">
+                <button class="btn btn-primary" id="shopCodeSubmit">تسجيل</button>
+            </div>
+            <div id="loginError" class="login-error hidden"></div>
+        </div>
+    </div>
+
+    <div id="appShell" class="hidden">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="mobile-header-title">
+                    <button id="mobileMenuButton" class="mobile-menu-button" type="button" aria-label="فتح القائمة" aria-expanded="false">
+                        <span></span><span></span><span></span>
+                    </button>
+                    <button id="mobileAppTitle" class="mobile-app-title" type="button" data-brand-name>ضرب البطاقات Pro</button>
+                </div>
+                <h1 class="desktop-app-title" data-brand-name>ضرب البطاقات Pro</h1>
+                <div class="header-actions">
+                    <button id="appBackButton" class="app-back-button hidden" type="button" aria-label="&#1585;&#1580;&#1608;&#1593;">&#8592; <span>&#1585;&#1580;&#1608;&#1593;</span></button>
+                    <button id="themeToggle" class="icon-btn" type="button" title="تغيير الوضع" aria-label="تغيير الوضع">🌙</button>
+                    <select id="themeSelect" class="month-select" title="وضع الألوان" aria-label="وضع الألوان">
+                        <option value="system">النظام</option>
+                        <option value="light">فاتح</option>
+                        <option value="dark">داكن</option>
+                    </select>
+                    <span id="activeYearLabel" class="year-label"></span>
+                    <select id="monthSelector" class="month-select"></select>
+                    <button id="refreshBtn" class="icon-btn" title="تحديث">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                    </button>
+                    <div class="user-chip">
+                        <span id="userName"></span>
+                        <span id="userRole" class="role-badge"></span>
+                        <button id="logoutBtn" class="logout-btn" title="خروج">خروج</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <aside id="mobileDrawer" class="mobile-drawer" aria-hidden="true">
+            <div class="mobile-drawer-panel">
+                <div class="mobile-drawer-heading">
+                    <strong>القائمة</strong>
+                    <button id="mobileDrawerClose" class="mobile-drawer-close" type="button" aria-label="إغلاق القائمة">×</button>
+                </div>
+                <nav id="mobileDrawerNav" class="mobile-drawer-nav"></nav>
+            </div>
+        </aside>
+        <button id="mobileDrawerBackdrop" class="mobile-drawer-backdrop hidden" type="button" aria-label="إغلاق القائمة"></button>
+
+        <div class="shell-body">
+            <nav id="sideNav" class="side-nav"></nav>
+
+            <main class="app-main">
+                <!-- Home -->
+                <section id="screen-home">
+                    <div id="yearWarning" class="warning-banner hidden"></div>
+                    <div class="search-container">
+                        <div class="search-box">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                            <input type="text" id="searchInput" placeholder="ابحث بالاسم..." autocomplete="off">
+                        </div>
+                    </div>
+                    <div id="resultsContainer" class="results-container">
+                        <div class="empty-state">جاري التحميل...</div>
+                    </div>
+                </section>
+
+                <!-- Names -->
+                <section id="screen-names" class="hidden">
+                    <div class="names-toolbar">
+                        <button id="openSheetBtn" class="btn btn-outline owner-only hidden">فتح ملف الشيت</button>
+                    </div>
+                    <div class="tabs" id="namesTabs">
+                        <button class="tab active" data-tab="add">إضافة اسم</button>
+                        <button class="tab owner-only hidden" data-tab="list">الأسماء</button>
+                        <button class="tab owner-only hidden" data-tab="archive">المحذوفات</button>
+                        <button class="tab owner-only hidden" data-tab="replace">استبدال شيت</button>
+                    </div>
+                    <div id="tab-add" class="tab-panel">
+                        <div class="panel-card">
+                            <label for="addSheetSelect">الشيت</label>
+                            <select id="addSheetSelect" class="field"></select>
+                            <label for="addNameInput">الاسم</label>
+                            <input id="addNameInput" class="field" maxlength="100" placeholder="الاسم كما يُكتب في البطاقة...">
+                            <button id="addNameBtn" class="btn btn-primary">إضافة الاسم</button>
+                            <div id="dupWarning" class="warning-banner hidden"></div>
+                            <div id="dupActions" class="modal-actions hidden">
+                                <button id="dupConfirm" class="btn btn-primary">تأكيد الإضافة رغم التكرار</button>
+                                <button id="dupCancel" class="btn btn-outline">إلغاء</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tab-list" class="tab-panel hidden">
+                        <div class="panel-card">
+                            <div class="names-search">
+                                <input id="namesSearchInput" class="field" type="search" placeholder="ابحث بالاسم..." autocomplete="off">
+                                <button id="clearNamesSearch" class="icon-action" type="button" aria-label="مسح البحث" title="مسح البحث">×</button>
+                            </div>
+                            <select id="listSheetSelect" class="field"></select>
+                            <div id="namesList" class="names-list"></div>
+                        </div>
+                    </div>
+                    <div id="tab-archive" class="tab-panel hidden">
+                        <div class="panel-card"><div id="archiveList" class="names-list"></div></div>
+                    </div>
+                    <div id="tab-replace" class="tab-panel hidden">
+                        <div class="panel-card">
+                            <label for="replaceSheetSelect">الشيت المراد استبداله</label>
+                            <select id="replaceSheetSelect" class="field"></select>
+                            <label for="replaceSourceSelect">المصدر</label>
+                            <select id="replaceSourceSelect" class="field"></select>
+                            <label class="check"><input type="checkbox" id="hideArchiveCheck" checked> إخفاء نسخة الأرشيف</label>
+                            <button id="replaceBtn" class="btn btn-danger">استبدال الشيت</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dashboard -->
+                <section id="screen-dash" class="hidden">
+                    <div class="archive-toolbar">
+                        <button id="openArchiveScreenBtn" class="btn btn-primary">عرض الأرشيف</button>
+                        <button id="openYearArchivesBtn" class="btn btn-outline">أرشيف السنوات السابقة</button>
+                        <button id="saveYearArchiveBtn" class="btn btn-primary">حفظ نسخة محلية للسنة الحالية</button>
+                    </div>
+                    <p class="archive-note">يُحفظ تلقائياً محلياً عند اختلاف سنة البيانات عن السنة الحالية. يشمل الأسماء والشهور المحمّلة فقط، وليس نسخة كاملة من ملف الشيت. نزّل CSV للاحتفاظ بنسخة خارج المتصفح.</p>
+                    <div id="yearArchivesPanel" class="panel-card hidden">
+                        <h3 class="panel-title">الأرشيف المحلي</h3>
+                        <div id="yearArchivesList" class="year-archives-list"></div>
+                        <div id="yearArchiveViewer" class="hidden"></div>
+                    </div>
+                    <div id="dashCards" class="metrics"></div>
+                    <h3 class="panel-title">تقدم كل شيت</h3>
+                    <div id="dashSheets"></div>
+                    <h3 id="dashRecentHeading" class="panel-title">آخر 20 عملية</h3>
+                    <div id="dashRecent" class="list-plain"></div>
+                </section>
+
+                <section id="screen-mobile-punched" class="hidden mobile-detail-screen">
+                    <div class="mobile-detail-toolbar">
+                        <button id="mobilePunchedBack" class="btn btn-outline" type="button">رجوع للوحة التحكم</button>
+                        <h2 class="panel-title">الأسماء التي تم ضربهم</h2>
+                    </div>
+                    <div id="mobilePunchedList" class="list-plain"></div>
+                </section>
+
+                <section id="screen-mobile-remaining" class="hidden mobile-detail-screen">
+                    <div class="mobile-detail-toolbar">
+                        <button id="mobileRemainingBack" class="btn btn-outline" type="button">رجوع للوحة التحكم</button>
+                        <h2 class="panel-title">الأسماء المتبقية</h2>
+                    </div>
+                    <div class="filters">
+                        <select id="mobileRemainingSheet" class="field" aria-label="اختر الشيت">
+                            <option value="">اختر الشيت</option>
+                        </select>
+                    </div>
+                    <div id="mobileRemainingList" class="list-plain"></div>
+                </section>
+
+                <!-- Names without a punch in the selected month -->
+                <section id="screen-remain" class="hidden">
+                    <h2 class="panel-title">المتبقي دون ضرب</h2>
+                    <div class="filters">
+                        <select id="remainSheetSelect" class="field" aria-label="تصفية حسب الشيت"></select>
+                    </div>
+                    <div id="remainList" class="list-plain"></div>
+                </section>
+
+                <section id="screen-shop" class="hidden">
+                    <h2 class="panel-title">إدارة المحل</h2>
+                    <div class="panel-card owner-only hidden">
+                        <h3 class="panel-title">نسخة احتياطية لبيانات هذا الجهاز</h3>
+                        <p class="archive-note">الكاشير وصرف التموين محفوظين على هذا الجهاز. نزّل نسخة احتياطية بانتظام، واستوردها عند تغيير الجهاز.</p>
+                        <div class="inline-row">
+                            <button id="localBackupExportBtn" class="btn btn-primary" type="button">تنزيل نسخة احتياطية</button>
+                            <button id="localBackupImportBtn" class="btn btn-outline" type="button">استيراد نسخة</button>
+                            <input id="localBackupImportInput" class="hidden" type="file" accept="application/json,.json">
+                            <button id="cloudPushBtn" class="btn btn-outline" type="button">رفع للسحابة</button>
+                            <button id="cloudPullBtn" class="btn btn-outline" type="button">تنزيل من السحابة</button>
+                        </div>
+                        <label for="shopDisplayName">اسم المحل على الإيصالات</label>
+                        <div class="inline-row">
+                            <input id="shopDisplayName" class="field" type="text" maxlength="80" placeholder="اسم المحل">
+                            <button id="shopDisplayNameSave" class="btn btn-outline" type="button">حفظ الاسم</button>
+                        </div>
+                        <p id="cloudSyncStatus" class="archive-note"></p>
+                    </div>
+                    <div id="shopModuleList" class="shop-module-grid">
+                        <button class="panel-card shop-module-card" type="button" data-shop-title="الكاشير">🛒 الكاشير</button>
+                        <button class="panel-card shop-module-card" type="button" data-shop-title="التموين">🧺 صرف التموين</button>
+                        <button class="panel-card shop-module-card owner-only" type="button" data-shop-title="ملخص اليوم">📅 ملخص اليوم</button>
+                        <button class="panel-card shop-module-card owner-only" type="button" data-shop-title="المخزون">📦 المخزون</button>
+                        <button class="panel-card shop-module-card owner-only" type="button" data-shop-title="السلع">🧺 السلع</button>
+                        <button class="panel-card shop-module-card owner-only" type="button" data-shop-title="المبيعات">📊 المبيعات</button>
+                        <button class="panel-card shop-module-card owner-only" type="button" data-shop-title="طباعة الأكواد">🏷️ طباعة الأكواد</button>
+                    </div>
+                    <div id="shopManagementView" class="panel-card hidden">
+                        <div class="shop-placeholder-heading">
+                            <h3 id="shopManagementTitle" class="panel-title"></h3>
+                            <button id="shopManagementBack" class="btn btn-outline" type="button">رجوع</button>
+                        </div>
+                        <button id="shopAddProductBtn" class="btn btn-primary" type="button">➕ إضافة منتج</button>
+                        <div id="shopProductManagementList" class="shop-product-management-list"></div>
+                    </div>
+                    <div id="shopMobileSummaryView" class="panel-card hidden">
+                        <div class="shop-placeholder-heading">
+                            <h3 class="panel-title">ملخص اليوم</h3>
+                            <button id="shopMobileSummaryBack" class="btn btn-outline" type="button">رجوع</button>
+                        </div>
+                        <div class="mobile-shop-summary-cards">
+                            <article><span>مبيعات اليوم</span><strong id="shopMobileSales">0 ج.م</strong><small id="shopMobileInvoiceCount">0 فاتورة</small></article>
+                            <article><span>صافي اليوم</span><strong id="shopMobileNet">0 ج.م</strong></article>
+                        </div>
+                        <div class="mobile-home-section-heading">
+                            <h4 class="cashier-subheading">آخر فواتير اليوم</h4>
+                            <button id="shopMobileSummaryRefresh" class="mobile-summary-refresh" type="button">تحديث</button>
+                        </div>
+                        <div id="shopMobileInvoices" class="mobile-recent-invoices"></div>
+                        <div class="mobile-home-section-heading mobile-low-summary-heading">
+                            <h4 class="cashier-subheading">اصناف هتخلص</h4>
+                            <span id="shopMobileLowCount" class="mobile-low-count">0</span>
+                        </div>
+                        <div id="shopMobileLowStock" class="mobile-low-stock-list"></div>
+                        <button id="shopMobileExpenseToggle" class="mobile-expense-toggle" type="button">+ إضافة مصروف سريع</button>
+                        <form id="shopMobileExpenseForm" class="mobile-expense-form hidden">
+                            <label for="shopMobileExpenseName">اسم المصروف</label>
+                            <input id="shopMobileExpenseName" class="field" maxlength="100" placeholder="مثال: مواصلات" required>
+                            <label for="shopMobileExpenseAmount">المبلغ (ج.م)</label>
+                            <input id="shopMobileExpenseAmount" class="field" type="number" min="0.01" step="0.01" inputmode="decimal" required>
+                            <div class="mobile-expense-actions">
+                                <button class="btn btn-primary" type="submit">تسجيل المصروف</button>
+                                <button id="shopMobileExpenseCancel" class="btn btn-outline" type="button">إلغاء</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div id="shopPlaceholder" class="panel-card hidden">
+                        <div class="shop-placeholder-heading">
+                            <h3 id="shopModuleTitle" class="panel-title"></h3>
+                            <button id="shopPlaceholderBack" class="btn btn-outline" type="button">رجوع</button>
+                        </div>
+                        <div class="empty-state">قريباً</div>
+                    </div>
+                    <div id="cashierView" class="cashier-view hidden">
+                        <div class="cashier-heading">
+                            <div><p class="cashier-kicker">متجر محلي يعمل دون إنترنت</p><h3>🛒 الكاشير</h3></div>
+                            <div class="cashier-heading-actions">
+                                <span class="cashier-local-status">💾 محفوظ على هذا الجهاز</span>
+                                <span id="cashierRoleLabel" class="cashier-count hidden"></span>
+                                <button id="cashierLockButton" class="btn btn-outline hidden" type="button">🔒 تغيير المستخدم</button>
+                                <button id="cashierExitButton" class="btn btn-outline hidden" type="button">🚪 خروج</button>
+                                <button id="cashierBack" class="btn btn-outline" type="button">↩️ رجوع</button>
+                            </div>
+                        </div>
+                        <div id="cashierNotice" class="cashier-notice hidden" role="alert"></div>
+                        <div id="cashierWorkspace" class="hidden">
+                            <div id="cashierTabs" class="cashier-tabs" role="tablist" aria-label="أقسام الكاشير">
+                                <button class="cashier-tab active" type="button" data-cashier-tab="sale" role="tab" aria-selected="true">🛒 شاشة البيع</button>
+                                <button class="cashier-tab cashier-admin-only hidden" type="button" data-cashier-tab="ledger" role="tab" aria-selected="false">📋 سجل اليوم</button>
+                                <button class="cashier-tab cashier-admin-only hidden" type="button" data-cashier-tab="expenses" role="tab" aria-selected="false">💸 مصاريف اليوم</button>
+                            </div>
+                            <section id="cashierSaleTab" class="cashier-tab-panel" role="tabpanel">
+                        <div class="cashier-layout">
+                            <section class="cashier-cart panel-card" aria-label="الفاتورة">
+                                <div class="cashier-section-heading"><h3>🧾 الفاتورة</h3><span id="cashierItemCount" class="cashier-count">0 صنف</span></div>
+                                <div id="cashierCartItems" class="cashier-cart-items"></div>
+                                <div class="cashier-totals">
+                                    <div><span>إجمالي الكمية</span><strong id="cashierQuantityTotal">0</strong></div>
+                                    <div><span>المجموع الفرعي</span><strong id="cashierSubtotal">0 ج.م</strong></div>
+                                    <label for="cashierDiscountMode">خصم الفاتورة</label>
+                                    <div class="cashier-discount-controls">
+                                        <input id="cashierDiscount" class="field" type="number" min="0" step="0.01" value="0" inputmode="decimal" aria-label="قيمة الخصم">
+                                        <select id="cashierDiscountMode" class="field" aria-label="نوع الخصم">
+                                            <option value="amount">مبلغ (ج.م)</option><option value="percent">نسبة مئوية (%)</option>
+                                        </select>
+                                    </div>
+                                    <div class="cashier-final-total"><span>الإجمالي النهائي</span><strong id="cashierFinalTotal">0 ج.م</strong></div>
+                                    <p id="cashierDiscountError" class="cashier-error hidden">تحقق من قيمة الخصم.</p>
+                                </div>
+                                <div class="cashier-payment">
+                                    <h4>طريقة الدفع</h4>
+                                    <div class="cashier-payment-options">
+                                        <button class="cashier-payment-option active" type="button" data-payment="cash" aria-pressed="true">💵 نقدي</button>
+                                        <button class="cashier-payment-option" type="button" data-payment="vodafone" aria-pressed="false">📱 فودافون كاش</button>
+                                        <button class="cashier-payment-option" type="button" data-payment="instapay" aria-pressed="false">⚡ إنستاباي</button>
+                                        <button class="cashier-payment-option" type="button" data-payment="credit" aria-pressed="false">🧾 آجل</button>
+                                    </div>
+                                </div>
+                                <div class="cashier-paid-box">
+                                    <label for="cashierPaid">المدفوع</label>
+                                    <input id="cashierPaid" class="field" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+                                    <div id="cashierQuickAmounts" class="cashier-quick-amounts">
+                                        <button type="button" data-amount="10">10</button><button type="button" data-amount="20">20</button>
+                                        <button type="button" data-amount="50">50</button><button type="button" data-amount="100">100</button>
+                                        <button type="button" data-amount="200">200</button><button type="button" data-amount="500">500</button>
+                                        <button type="button" data-amount="exact">بالظبط</button>
+                                    </div>
+                                    <div class="cashier-change-row"><span>الباقي</span><strong id="cashierChange">0 ج.م</strong></div>
+                                </div>
+                                <div class="cashier-actions">
+                                    <button id="cashierClear" class="btn btn-outline" type="button">🗑️ مسح الكل</button>
+                                    <button id="cashierSuspend" class="btn btn-outline" type="button">⏸️ تعليق الفاتورة</button>
+                                    <button id="cashierComplete" class="btn btn-primary" type="button" disabled>✅ إتمام البيع</button>
+                                    <button id="cashierPrint" class="btn btn-outline" type="button">🖨️ طباعة الفاتورة</button>
+                                </div>
+                                <div class="cashier-suspended">
+                                    <div class="cashier-section-heading">
+                                        <h4>الفواتير المعلقة</h4>
+                                        <button id="cashierSuspendedToggle" class="cashier-quantity-button" type="button" aria-expanded="false">عرض</button>
+                                    </div>
+                                    <div id="cashierSuspendedPanel" class="hidden">
+                                        <div id="cashierSuspendedList" class="cashier-suspended-list"></div>
+                                    </div>
+                                </div>
+                            </section>
+                            <section class="cashier-products" aria-label="المنتجات">
+                                <div class="cashier-product-toolbar">
+                                    <div class="cashier-search">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                                        <input id="cashierSearch" type="search" placeholder="ابحث باسم المنتج أو الكود..." autocomplete="off" aria-label="ابحث عن منتج">
+                                        <button id="cashierSearchClear" type="button" aria-label="مسح البحث">×</button>
+                                    </div>
+                                    <button id="cashierAddProduct" class="btn btn-primary cashier-admin-only hidden" type="button">➕ إضافة منتج</button>
+                                </div>
+                                <div id="cashierLowStockNotice" class="cashier-notice hidden" role="status"></div>
+                                <div id="cashierCategories" class="cashier-categories" aria-label="تصنيفات المنتجات">
+                                    <button class="cashier-category active" type="button" data-category="all" aria-pressed="true">الكل</button>
+                                    <button class="cashier-category" type="button" data-category="تموين" aria-pressed="false">تموين</button>
+                                    <button class="cashier-category" type="button" data-category="منظفات" aria-pressed="false">منظفات</button>
+                                    <button class="cashier-category" type="button" data-category="ألبان" aria-pressed="false">ألبان</button>
+                                    <button class="cashier-category" type="button" data-category="مشروبات" aria-pressed="false">مشروبات</button>
+                                    <button class="cashier-category" type="button" data-category="أخرى" aria-pressed="false">أخرى</button>
+                                </div>
+                                <div id="cashierProductGrid" class="cashier-product-grid"></div>
+                            </section>
+                        </div>
+                            </section>
+                            <section id="cashierLedgerTab" class="cashier-tab-panel panel-card hidden" role="tabpanel">
+                                <div class="cashier-section-heading">
+                                    <div><p class="cashier-kicker">ملخص حركة المحل</p><h3>📋 سجل اليوم</h3></div>
+                                    <button id="cashierPrintZReport" class="btn btn-primary" type="button">🖨️ طباعة تقرير Z</button>
+                                </div>
+                                <div class="cashier-metrics">
+                                    <article class="cashier-metric"><span>إجمالي المبيعات</span><strong id="cashierDailySalesTotal">0 ج.م</strong></article>
+                                    <article class="cashier-metric"><span>عدد الفواتير</span><strong id="cashierDailyInvoiceCount">0</strong></article>
+                                    <article class="cashier-metric"><span>إجمالي المرتجعات</span><strong id="cashierDailyReturnsTotal">0 ج.م</strong></article>
+                                    <article class="cashier-metric is-highlight"><span>صافي اليوم بعد المصاريف</span><strong id="cashierDailyNetTotal">0 ج.م</strong></article>
+                                </div>
+                                <label class="cashier-search cashier-ledger-search" for="cashierDailySearch">
+                                    <span aria-hidden="true">🔍</span>
+                                    <input id="cashierDailySearch" type="search" placeholder="بحث برقم الفاتورة..." autocomplete="off">
+                                </label>
+                                <div class="table-wrap cashier-ledger-wrap">
+                                    <table class="data">
+                                        <thead><tr><th>رقم الفاتورة</th><th>الوقت</th><th>الأصناف</th><th>الإجمالي</th><th>طريقة الدفع</th><th>الحالة</th><th>الكاشير</th><th>إجراءات</th></tr></thead>
+                                        <tbody id="cashierDailyTableBody"></tbody>
+                                    </table>
+                                </div>
+                                <h4 class="cashier-subheading">سجل حركات المرتجعات والإلغاء</h4>
+                                <div class="table-wrap cashier-ledger-wrap">
+                                    <table class="data">
+                                        <thead><tr><th>العملية</th><th>رقم الفاتورة</th><th>الوقت</th><th>السبب</th><th>بواسطة</th></tr></thead>
+                                        <tbody id="cashierMovementsTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </section>
+                            <section id="cashierExpensesTab" class="cashier-tab-panel panel-card hidden" role="tabpanel">
+                                <div class="cashier-section-heading"><div><p class="cashier-kicker">تُخصم من صافي اليوم</p><h3>💸 مصاريف اليوم</h3></div></div>
+                                <form id="cashierExpenseForm" class="cashier-expense-form">
+                                    <div class="cashier-expense-field">
+                                        <label for="cashierExpenseName">اسم المصروف</label>
+                                        <input id="cashierExpenseName" class="field" maxlength="100" placeholder="مثال: مواصلات" required>
+                                    </div>
+                                    <div class="cashier-expense-field">
+                                        <label for="cashierExpenseAmount">المبلغ (ج.م)</label>
+                                        <input id="cashierExpenseAmount" class="field" type="number" min="0.01" step="0.01" inputmode="decimal" required>
+                                    </div>
+                                    <button class="btn btn-primary" type="submit">➕ تسجيل المصروف</button>
+                                </form>
+                                <div class="cashier-expense-summary"><span>إجمالي مصاريف اليوم</span><strong id="cashierExpensesTotal">0 ج.م</strong></div>
+                                <div class="table-wrap cashier-ledger-wrap">
+                                    <table class="data">
+                                        <thead><tr><th>الوقت</th><th>المصروف</th><th>المبلغ</th><th>بواسطة</th></tr></thead>
+                                        <tbody id="cashierExpensesTableBody"></tbody>
+                                    </table>
+                                </div>
+                            </section>
+                        </div>
+                        <div id="cashierSuccess" class="cashier-success" role="status" aria-live="polite">
+                            <div class="cashier-success-icon">✓</div><strong>تم البيع بنجاح</strong><span>تم حفظ الفاتورة محلياً</span>
+                        </div>
+                        <div id="receipt-print-area" class="cashier-print-receipt" hidden></div>
+                    </div>
+                </section>
+
+                <!-- صرف التموين - جديد كامل -->
+                <section id="screen-tamween" class="hidden">
+                    <div class="shop-placeholder-heading">
+                        <h2 class="panel-title">🧺 صرف السلع التموينية</h2>
+                        <button id="tamweenBack" class="btn btn-outline" type="button">↩️ رجوع لإدارة المحل</button>
+                    </div>
+                    <div class="cashier-tabs" role="tablist">
+                        <button class="cashier-tab active" type="button" data-tamween-tab="disburse">🧺 صرف</button>
+                        <button class="cashier-tab" type="button" data-tamween-tab="goods">📦 السلع والحصص</button>
+                        <button class="cashier-tab" type="button" data-tamween-tab="advances">📝 السلف</button>
+                        <button class="cashier-tab" type="button" data-tamween-tab="history">📋 سجل الصرف</button>
+                    </div>
+
+                    <div id="tamweenTab-disburse" class="panel-card">
+                        <label for="tamweenCardSearch">ابحث باسم البطاقة</label>
+                        <div class="inline-row">
+                            <input id="tamweenCardSearch" class="field" placeholder="اكتب أول حرفين من الاسم..." autocomplete="off">
+                            <button id="tamweenCardSearchBtn" class="btn btn-primary" type="button">بحث</button>
+                        </div>
+                        <div id="tamweenCardResults"></div>
+                        <div id="tamweenCardInfo" class="hidden" style="margin-top:12px">
+                            <strong id="tamweenCardName"></strong><br><span id="tamweenCardMembers"></span>
+                            <button id="tamweenChangeCard" class="btn btn-outline" type="button" style="margin-top:6px">تغيير البطاقة</button>
+                        </div>
+                        <div id="tamweenQuotaBox" style="margin-top:12px"><div class="empty-state">دور على البطاقة الأول بالاسم.</div></div>
+                        <div id="tamweenCartBox" style="margin-top:12px"></div>
+                    </div>
+
+                    <div id="tamweenTab-goods" class="panel-card hidden">
+                        <h3 class="panel-title">أضف سلعة جديدة - انت اللي بتحددها</h3>
+                        <p style="color:#666;font-size:14px">مفيش سلع ثابتة. ضيف أي سلعة عندك في المخزن وحدد حصة الفرد منها.</p>
+                        <label for="tamweenGoodName">اسم السلعة</label>
+                        <input id="tamweenGoodName" class="field" placeholder="مثال: زيت، سكر، رز، عدس، مكرونة...">
+                        <label for="tamweenGoodPrice">السعر (ج.م)</label>
+                        <input id="tamweenGoodPrice" class="field" type="number" min="0" step="0.01" inputmode="decimal">
+                        <label for="tamweenGoodStock">الكمية في المخزون</label>
+                        <input id="tamweenGoodStock" class="field" type="number" min="0" step="1" inputmode="numeric">
+                        <label for="tamweenGoodQuota">حصة الفرد الواحد</label>
+                        <input id="tamweenGoodQuota" class="field" type="number" min="0" step="0.5" value="1" inputmode="decimal">
+                        <button id="tamweenAddGoodBtn" class="btn btn-primary" type="button">➕ إضافة السلعة</button>
+                        <div id="tamweenGoodsList" style="margin-top:14px"></div>
+                    </div>
+
+                    <div id="tamweenTab-advances" class="panel-card hidden">
+                        <h3 class="panel-title">تسجيل سلفة - بتتخصم تلقائي من الصرف الجاي</h3>
+                        <label for="tamweenAdvanceCard">اسم البطاقة</label>
+                        <input id="tamweenAdvanceCard" class="field" placeholder="اسم صاحب البطاقة بالظبط زي ما هو في الأسماء">
+                        <label for="tamweenAdvanceGood">السلعة</label>
+                        <select id="tamweenAdvanceGood" class="field"></select>
+                        <label for="tamweenAdvanceQty">الكمية</label>
+                        <input id="tamweenAdvanceQty" class="field" type="number" min="1" step="1" value="1">
+                        <button id="tamweenAddAdvanceBtn" class="btn btn-primary" type="button">تسجيل السلفة</button>
+                        <div id="tamweenAdvancesList" style="margin-top:14px"></div>
+                    </div>
+
+                    <div id="tamweenTab-history" class="panel-card hidden">
+                        <div id="tamweenHistoryList"></div>
+                    </div>
+                </section>
+
+                <!-- Read-only yearly archive browser -->
+                <section id="screen-archive" class="hidden">
+                    <h2 class="panel-title archive-page-title">الأرشيف</h2>
+                    <p class="archive-note">اختر أرشيفاً ثم الشيت لعرض بياناته للقراءة فقط. يظهر كل شيت في جدول مستقل بترتيب صفوفه وعلاماته الأصلية، دون تغيير البيانات.</p>
+                    <div id="archiveSourceStatus" class="archive-source-status" aria-live="polite"></div>
+                    <div id="yearArchiveCards" class="archive-card-list"></div>
+                    <div id="yearArchivePageViewer" class="panel-card hidden">
+                        <div class="archive-viewer-header">
+                            <h3 id="archiveSelectedTitle" class="panel-title"></h3>
+                            <div class="archive-toolbar archive-print-hidden">
+                                <button id="archiveExportBtn" class="btn btn-primary" type="button">تصدير CSV (Excel)</button>
+                                <button id="archivePrintBtn" class="btn btn-outline" type="button">طباعة / PDF</button>
+                            </div>
+                        </div>
+                        <div id="archiveViewerStatus" class="archive-viewer-status" aria-live="polite"></div>
+                        <div class="filters archive-print-hidden">
+                            <select id="archiveSheetSelect" class="field" aria-label="اختر الشيت"></select>
+                            <input id="archiveSearchInput" class="field" type="search" placeholder="ابحث بالاسم داخل الأرشيف..." autocomplete="off">
+                        </div>
+                        <div id="archiveTableEmpty" class="empty-state hidden"></div>
+                        <div id="archiveTableWrap" class="table-wrap archive-table-wrap">
+                            <table id="archivePageTable" class="data"></table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Users -->
+                <section id="screen-users" class="hidden">
+                    <div class="panel-card">
+                        <label for="preAuthEmail">تفويض صاحب محل جديد بالبريد</label>
+                        <div class="inline-row">
+                            <input id="preAuthEmail" class="field" type="email" placeholder="email@example.com" dir="ltr">
+                            <button id="preAuthBtn" class="btn btn-primary">تفويض</button>
+                        </div>
+                        <label for="newCodeInput">تغيير كود المحل</label>
+                        <div class="inline-row">
+                            <input id="newCodeInput" class="field" type="text" maxlength="12" placeholder="الكود الجديد" dir="ltr">
+                            <button id="changeCodeBtn" class="btn btn-outline">تغيير الكود</button>
+                        </div>
+                    </div>
+                    <div class="panel-card">
+                        <h3 class="panel-title">صلاحيات وترخيص</h3>
+                        <label class="inline-row">
+                            <input id="cashierCardPasswordToggle" type="checkbox">
+                            <span>الكاشير يقدر يشوف كلمات سر البطاقات</span>
+                        </label>
+                        <p id="licenseStatus" class="archive-note"></p>
+                        <label for="licenseKeyInput">مفتاح الترخيص</label>
+                        <div class="inline-row">
+                            <input id="licenseKeyInput" class="field" type="text" dir="ltr" placeholder="TAM-YYYYMMDD-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX">
+                            <button id="licenseActivateBtn" class="btn btn-primary" type="button">تفعيل</button>
+                        </div>
+                    </div>
+                    <h3 class="panel-title">الحسابات</h3>
+                    <div class="table-wrap"><table class="data" id="usersTable"></table></div>
+                </section>
+
+                <!-- Log -->
+                <section id="screen-log" class="hidden">
+                    <h3 class="panel-title">آخر العمليات</h3>
+                    <div class="filters">
+                        <input id="logSearch" class="field" placeholder="بحث بالاسم أو البريد...">
+                        <input id="logDate" class="field" type="date">
+                        <select id="logUser" class="field"></select>
+                        <select id="logAction" class="field"></select>
+                    </div>
+                    <div class="table-wrap"><table class="data" id="logTable"></table></div>
+                </section>
+            </main>
+        </div>
+
+        <p id="brandFooter" class="archive-note hidden"></p>
+        <nav id="bottomNav" class="bottom-nav"></nav>
+
+    </div>
+
+    <div id="modalOverlay" class="modal-overlay hidden">
+        <div class="modal-card">
+            <p id="modalText"></p>
+            <div class="modal-actions">
+                <button id="modalOk" class="btn btn-primary">تأكيد</button>
+                <button id="modalCancel" class="btn btn-outline">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="namesEditModal" class="modal-overlay hidden">
+        <form id="namesEditForm" class="modal-card">
+            <h2 class="panel-title">تعديل بيانات الاسم</h2>
+            <label for="namesEditName">الاسم</label>
+            <input id="namesEditName" class="field" maxlength="100" required>
+            <label for="namesEditNotes">ملاحظات</label>
+            <textarea id="namesEditNotes" class="field names-notes-field" rows="3"></textarea>
+            <label for="namesEditCardMembers">عدد أفراد البطاقة</label>
+            <input id="namesEditCardMembers" class="field" type="number" min="1" step="1" required>
+            <label for="namesEditCardPassword">كلمة سر البطاقة</label>
+            <div class="password-edit-row">
+                <input id="namesEditCardPassword" class="field" type="password" autocomplete="new-password">
+                <button id="namesEditPasswordToggle" class="icon-action password-toggle" type="button" aria-label="إظهار كلمة السر" title="إظهار كلمة السر">👁</button>
+            </div>
+            <label for="namesEditSheet">الشيت</label>
+            <input id="namesEditSheet" class="field" type="text" readonly>
+            <div class="modal-actions">
+                <button class="btn btn-primary" type="submit">حفظ</button>
+                <button id="namesEditCancel" class="btn btn-outline" type="button">إلغاء</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="namesMoveModal" class="modal-overlay hidden">
+        <form id="namesMoveForm" class="modal-card">
+            <h2 class="panel-title">نقل الاسم إلى شيت آخر</h2>
+            <label for="namesMoveDestination">الشيت الوجهة</label>
+            <select id="namesMoveDestination" class="field" required></select>
+            <div class="modal-actions">
+                <button class="btn btn-primary" type="submit">متابعة</button>
+                <button id="namesMoveCancel" class="btn btn-outline" type="button">إلغاء</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="shopProductModal" class="modal-overlay hidden">
+        <form id="shopProductForm" class="modal-card shop-product-form">
+            <h2 class="panel-title">إضافة منتج</h2>
+            <label for="shopProductName">اسم المنتج</label>
+            <input id="shopProductName" class="field" maxlength="100" required>
+            <label for="shopProductPrice">السعر (ج.م)</label>
+            <input id="shopProductPrice" class="field" type="number" min="0.01" step="0.01" required>
+            <label for="shopProductBarcode">الكود / الباركود (اختياري)</label>
+            <input id="shopProductBarcode" class="field" inputmode="numeric" maxlength="40" autocomplete="off">
+            <label for="shopProductQuantity">الكمية</label>
+            <input id="shopProductQuantity" class="field" type="number" min="0" step="1" required>
+            <label for="shopProductCategory">التصنيف</label>
+            <select id="shopProductCategory" class="field">
+                <option value="تموين">تموين</option><option value="منظفات">منظفات</option><option value="ألبان">ألبان</option>
+                <option value="مشروبات">مشروبات</option><option value="أخرى" selected>أخرى</option>
+            </select>
+            <label>صورة المنتج (اختياري)</label>
+            <div class="shop-image-actions">
+                <button id="shopTakePhoto" class="btn btn-outline" type="button">📷 تصوير</button>
+                <button id="shopChoosePhoto" class="btn btn-outline" type="button">🖼️ من الجهاز</button>
+                <input id="shopCameraInput" class="hidden" type="file" accept="image/*" capture="environment">
+                <input id="shopGalleryInput" class="hidden" type="file" accept="image/*">
+            </div>
+            <img id="shopProductImagePreview" class="shop-product-preview hidden" alt="معاينة صورة المنتج">
+            <div id="shopProductFormError" class="cashier-error hidden" role="alert"></div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" type="submit">حفظ المنتج</button>
+                <button id="shopProductCancel" class="btn btn-outline" type="button">إلغاء</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="cashierActionModal" class="modal-overlay hidden">
+        <form id="cashierActionForm" class="modal-card cashier-action-form">
+            <h2 id="cashierActionTitle" class="panel-title">تأكيد العملية</h2>
+            <p id="cashierActionDescription"></p>
+            <label for="cashierActionReason">سبب العملية</label>
+            <textarea id="cashierActionReason" class="field" maxlength="300" required></textarea>
+            <div id="cashierActionError" class="cashier-error hidden" role="alert"></div>
+            <div class="modal-actions">
+                <button class="btn btn-danger" type="submit">تأكيد</button>
+                <button id="cashierActionCancel" class="btn btn-outline" type="button">إلغاء</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="config.js?v=1"></script>
+    <script src="branding.js?v=1"></script>
+    <script src="api.js?v=3"></script>
+    <script src="auth.js?v=3"></script>
+    <script src="search.js?v=2"></script>
+    <script src="ui.js?v=5"></script>
+    <script>initAuth();</script>
+    <script src="cashier.js?v=3"></script>
+    <script src="names.js?v=2"></script>
+    <script src="dashboard.js?v=3"></script>
+    <script src="year-archive-page.js?v=2"></script>
+    <script src="users.js?v=3"></script>
+    <script src="log.js?v=2"></script>
+    <script src="sidebar.js?v=2"></script>
+    <script src="tamween.js?v=2"></script>
+    <script src="backup.js?v=2"></script>
+    <script>window.appModulesReady = true; window.dispatchEvent(new Event("appmodulesready"));</script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () {
+          navigator.serviceWorker.register("./sw.js").catch(function () {});
+        });
+      }
+    </script>
+</body>
+</html>
